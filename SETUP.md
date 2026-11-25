@@ -1,0 +1,33 @@
+# Med Right Group Marketing Portal — Firebase + GitHub Pages setup
+
+Time needed: about 20 minutes. You need a Google account and a GitHub account.
+
+## 1. Create the Firebase project
+1. Go to https://console.firebase.google.com and select **Add project**. Name it `medright-marketing-portal`. Google Analytics is optional.
+2. **Build › Authentication › Get started › Sign-in method**: enable **Email/Password**.
+3. **Authentication › Users › Add user**: email `abdulrahman.elqolally@med-right.com` plus a strong password. This is your first Super Admin.
+4. **Build › Firestore Database › Create database**: choose Production mode and a nearby region (e.g. `europe-west1` / `me-central1`).
+5. **Firestore › Rules**: replace everything with the contents of `firestore.rules`, then **Publish**.
+6. **Project settings (gear) › General › Your apps › Web (</>)**: register an app called `portal`. Firebase shows a `firebaseConfig` object.
+7. Open `firebase-config.js` and paste those values (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId). Keep `superAdminEmail` matching step 3.
+
+## 2. Publish on GitHub Pages
+1. On https://github.com/new create a repository, e.g. `marketing-portal`.
+2. Select **uploading an existing file** and drag in **everything inside this folder**: `index.html`, `support.js`, `backend.js`, `firebase-config.js`, and the `assets/` and `presentations/` folders. Commit.
+3. **Settings › Pages**: Source = *Deploy from a branch*, Branch = `main`, folder `/ (root)`. Save.
+4. After about a minute the site is live at `https://<your-github-name>.github.io/marketing-portal/`.
+5. Back in Firebase: **Authentication › Settings › Authorized domains › Add domain**: `<your-github-name>.github.io`.
+
+## 3. First sign-in
+Open the site and sign in as `abdulrahman.elqolally@med-right.com`. The portal creates your Super Admin profile automatically and adds the two starting presentations. Then:
+- **Users › Create user** creates the account and its password. Tick the presentations they may open, then share the email and password with them.
+- **Access** on any presentation changes who can see it.
+- **Upload presentation** uploads a new `.html` deck (compressed and stored in Firestore — no paid plan needed).
+
+## Good to know
+- **Deleting a user** removes their access immediately; they can no longer open anything. To free the email for reuse, also delete it in Firebase Console › Authentication › Users.
+- **Passwords**: Super Admins set the password when creating a user. Later changes go through **Send reset email** (Edit user) or **Reset it** on the login page.
+- **Privacy**: the two starting presentations live in the GitHub repository, so anyone with their direct link can open them. Decks uploaded through the portal are stored in Firestore and are only listed to users with access. For confidential decks, upload them through the portal (and you can delete the `presentations/` HTML files from GitHub).
+- Without a filled-in `firebase-config.js`, the portal runs in **demo mode** (data stays in one browser).
+
+- **Free plan limits (Spark)**: 1 GB stored and 50,000 reads/day. A typical 3 MB deck uses ~3 reads per opening, so this covers thousands of views per day. No Blaze upgrade and no Storage needed.

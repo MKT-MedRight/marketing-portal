@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isSuper() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && profile().role == 'super'; }
+    // Change this email if your first Super Admin uses a different address (must match firebase-config.js)
+    function isBootstrap() { return signedIn() && request.auth.token.email == 'abdulrahman.elqolally@med-right.com'; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuper());
+      allow create: if isSuper() || (isBootstrap() && request.auth.uid == uid && request.resource.data.role == 'super');
+      allow update, delete: if isSuper();
+    }
+
+    match /files/{fileId} {
+      allow read: if isSuper() || (signedIn() && request.auth.uid in resource.data.access);
+      allow write: if isSuper();
+
+      match /chunks/{chunkId} {
+        allow read: if isSuper() || (signedIn() && request.auth.uid in get(/databases/$(database)/documents/files/$(fileId)).data.access);
+        allow write: if isSuper();
+      }
+    }
+  }
+}

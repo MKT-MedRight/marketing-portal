@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Med Right Group Marketing Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Cairo:wght@400;600;700&display=swap">
+<style>
+html,body{margin:0;padding:0;background:#f5f4f0;color:#061f5c;font-family:'Archivo','Cairo',sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#ad172b;text-decoration:none}a:hover{color:#061f5c;text-decoration:underline}
+input,select,textarea,button{font-family:inherit}
+input::placeholder,textarea::placeholder{color:#9aa3bb}
+@keyframes mrpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mrpFade{from{opacity:0}to{opacity:1}}
+@keyframes mrpPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mrpLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mrpSide{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes mrpMark{0%{opacity:0;transform:translateY(-50%) rotate(-24deg) scale(.92)}100%{opacity:.075;transform:translateY(-50%) rotate(0) scale(1)}}
+@keyframes mrpDrift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2%) rotate(5deg)}}
+@keyframes mrpGlow{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.08)}}
+@keyframes mrpToast{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</helmet>
+
+<sc-if value="{{ booting }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;background:#031233;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;z-index:200;animation:mrpFade .4s ease both">
+    <img src="assets/logo-group-white.png" alt="Med Right Group" style="height:40px;width:auto;animation:mrpIn .8s ease both"></img>
+    <div style="width:120px;height:2px;background:rgba(255,255,255,0.12);overflow:hidden;border-radius:2px"><div style="width:100%;height:100%;background:#ad172b;transform-origin:left;animation:mrpLine 1.2s cubic-bezier(.2,.7,.2,1) infinite"></div></div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ signedOut }}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative;min-height:100vh;overflow:hidden;background:#031233;color:#fff;display:flex">
+    <div style="position:absolute;inset:-10%;background:radial-gradient(60% 55% at 22% 25%,#0d2f7d 0%,rgba(6,31,92,0) 62%),radial-gradient(55% 55% at 92% 80%,#0b2768 0%,rgba(3,18,51,0) 65%);pointer-events:none;animation:mrpGlow 14s ease-in-out infinite"></div>
+    <div style="position:absolute;right:calc(-1 * min(34vh,330px));top:50%;width:min(118vh,1140px);height:min(118vh,1140px);pointer-events:none;animation:mrpMark 1.6s cubic-bezier(.2,.7,.2,1) both"><img src="assets/mark-check.png" alt="" style="width:100%;height:100%;display:block;filter:grayscale(1) brightness(3.2);animation:mrpDrift 18s ease-in-out 1.6s infinite"></img></div>
+    <div style="position:absolute;inset:22px;border:1px solid rgba(255,255,255,0.09);border-radius:4px;pointer-events:none;animation:mrpFade 1.2s .2s ease both"></div>
+
+    <div style="position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(380px,0.85fr);gap:clamp(32px,5vw,96px);align-items:center;padding:clamp(48px,6vw,96px) clamp(40px,6vw,112px)">
+      <div style="display:flex;flex-direction:column;gap:clamp(40px,7vh,80px);min-width:0">
+        <img src="assets/logo-group-white.png" alt="Med Right Group" style="height:44px;width:auto;align-self:flex-start;animation:mrpIn .8s .1s ease both"></img>
+        <div style="display:flex;flex-direction:column;gap:28px">
+          <div style="display:flex;align-items:center;gap:16px">
+            <div style="width:56px;height:2px;background:#ad172b;transform-origin:left;animation:mrpLine .9s .35s cubic-bezier(.2,.7,.2,1) both"></div>
+            <span style="font-size:12px;font-weight:600;letter-spacing:0.32em;text-transform:uppercase;color:#c4cde4;animation:mrpFade .8s .5s ease both">Marketing Department</span>
+          </div>
+          <h1 style="margin:0;display:flex;flex-direction:column;gap:4px;text-transform:uppercase;line-height:0.98;letter-spacing:-0.005em">
+            <span style="font-weight:200;font-stretch:125%;font-size:clamp(40px,5.4vw,84px);color:#dfe5f3;animation:mrpIn .9s .45s cubic-bezier(.2,.7,.2,1) both">Marketing</span>
+            <span style="font-weight:900;font-stretch:125%;font-size:clamp(40px,5.4vw,84px);color:#fff;animation:mrpIn .9s .58s cubic-bezier(.2,.7,.2,1) both">Portal</span>
+          </h1>
+          <p style="margin:0;font-size:17px;line-height:1.7;color:#aab6d3;max-width:440px;text-wrap:pretty;animation:mrpIn .9s .72s ease both">One place for Med Right Group presentations. Sign in to open the decks shared with you and present them with confidence.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:20px;animation:mrpFade 1s .95s ease both">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.28em;text-transform:uppercase;color:#7f8db3">Our companies</span>
+          <div style="display:flex;align-items:center;gap:clamp(24px,3vw,44px);flex-wrap:wrap">
+            <img src="assets/logo-hpm-white.png" alt="Med Right HPM" style="height:30px;width:auto;opacity:0.8"></img>
+            <div style="width:1px;height:26px;background:rgba(255,255,255,0.18)"></div>
+            <img src="assets/logo-insurance-white.png" alt="Med Right Medical Insurance" style="height:24px;width:auto;opacity:0.8"></img>
+            <div style="width:1px;height:26px;background:rgba(255,255,255,0.18)"></div>
+            <img src="assets/logo-bedaya-white.png" alt="Bedaya Holding" style="height:21px;width:auto;opacity:0.8"></img>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit="{{ doLogin }}" style="position:relative;width:100%;max-width:440px;justify-self:end;background:#fbfaf6;color:#061f5c;border-radius:6px;padding:48px 44px 36px;display:flex;flex-direction:column;gap:32px;box-shadow:0 40px 120px rgba(0,0,0,0.45),0 0 0 1px rgba(255,255,255,0.08);animation:mrpPop .9s .4s cubic-bezier(.2,.7,.2,1) both">
+        <div style="position:absolute;top:0;left:44px;right:44px;height:3px;background:#ad172b;transform-origin:left;animation:mrpLine 1s .9s cubic-bezier(.2,.7,.2,1) both"></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:#ad172b">Welcome</span>
+          <h2 style="margin:0;font-weight:800;font-stretch:118%;font-size:30px;line-height:1.1;text-transform:uppercase">Sign in</h2>
+          <p style="margin:0;font-size:14px;color:#5a6688;line-height:1.6">Enter your work email and password to continue.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:22px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#5a6688">Email address
+            <input type="email" autoComplete="username" value="{{ loginEmail }}" onChange="{{ onLoginEmail }}" placeholder="name@med-right.com" style="height:48px;padding:0 2px;border:none;border-bottom:1.5px solid #cfd3de;border-radius:0;background:transparent;font-size:16px;font-weight:500;letter-spacing:0;text-transform:none;color:#061f5c;outline:none" style-focus="border-bottom-color:#061f5c"></input>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#5a6688">Password
+            <div style="position:relative;display:flex">
+              <input type="{{ pwType }}" autoComplete="current-password" value="{{ loginPw }}" onChange="{{ onLoginPw }}" placeholder="Enter your password" style="flex:1;height:48px;padding:0 64px 0 2px;border:none;border-bottom:1.5px solid #cfd3de;border-radius:0;background:transparent;font-size:16px;font-weight:500;letter-spacing:0;text-transform:none;color:#061f5c;outline:none" style-focus="border-bottom-color:#061f5c"></input>
+              <button type="button" onClick="{{ togglePw }}" style="position:absolute;right:0;top:8px;height:32px;padding:0 4px;border:none;background:transparent;color:#ad172b;font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;cursor:pointer">{{ pwToggleLabel }}</button>
+            </div>
+          </label>
+          <sc-if value="{{ hasLoginError }}">
+            <div style="font-size:14px;color:#ad172b;background:#f9ebed;border-radius:4px;padding:11px 14px">{{ loginError }}</div>
+          </sc-if>
+          <sc-if value="{{ hasLoginInfo }}">
+            <div style="font-size:14px;color:#061f5c;background:#eef0f6;border-radius:4px;padding:11px 14px">{{ loginInfo }}</div>
+          </sc-if>
+        </div>
+        <button type="submit" style="height:56px;border:none;border-radius:4px;background:#061f5c;color:#fff;font-size:13px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:14px;transition:background .3s,transform .2s" style-active="transform:scale(.98)" style-hover="background:#ad172b">{{ loginLabel }}<span style="width:22px;height:1px;background:#fff"></span></button>
+        <div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#5a6688;line-height:1.5;border-top:1px solid #e6e4dc;padding-top:22px">
+          <span style="width:6px;height:6px;border-radius:50%;background:#ad172b;flex-shrink:0"></span>
+          <span style="flex:1">Forgot your password?</span>
+          <button type="button" onClick="{{ forgotPw }}" style="background:none;border:none;padding:0;color:#ad172b;font-size:13px;font-weight:700;cursor:pointer" style-hover="text-decoration:underline">Reset it</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+  <div style="min-height:100vh;display:grid;grid-template-columns:clamp(216px,20vw,264px) minmax(0,1fr)">
+    <aside style="position:sticky;top:0;height:100vh;background:#061f5c;color:#fff;animation:mrpSide .6s cubic-bezier(.2,.7,.2,1) both;display:flex;flex-direction:column;padding:28px 18px 20px;gap:32px">
+      <div style="padding:0 10px;display:flex;flex-direction:column;gap:12px">
+        <img src="assets/logo-group-white.png" alt="Med Right Group" style="width:176px;height:auto"></img>
+        <div style="display:flex;align-items:center;gap:10px"><span style="width:20px;height:2px;background:#ad172b"></span><span style="font-size:10px;font-weight:600;letter-spacing:0.28em;text-transform:uppercase;color:#c4cde4">Marketing Portal</span></div>
+      </div>
+      <nav style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ nav }}" as="n">
+          <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border:none;border-radius:10px;background:{{ n.bg }};color:{{ n.fg }};font-size:14px;font-weight:600;cursor:pointer;text-align:left;transition:background .25s,color .25s,padding .25s" style-hover="background:rgba(255,255,255,0.06);padding-left:16px">
+            <span style="width:6px;height:6px;border-radius:50%;background:{{ n.dot }};transition:background .25s"></span>
+            <span style="flex:1">{{ n.label }}</span>
+            <span style="font-size:12px;color:#7f8db3;font-weight:600">{{ n.count }}</span>
+          </button>
+        </sc-for>
+      </nav>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:12px;border-top:1px solid rgba(255,255,255,0.12);padding:18px 10px 0">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:40px;height:40px;border-radius:50%;background:#fff;color:#061f5c;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;box-shadow:0 0 0 2px #ad172b">{{ me.initials }}</div>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ me.name }}</span>
+            <span style="font-size:12px;color:{{ me.roleColor }};font-weight:600">{{ me.roleLabel }}</span>
+          </div>
+        </div>
+        <button onClick="{{ signOut }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Sign out</button>
+      </div>
+    </aside>
+
+    <main style="min-width:0;padding:44px clamp(20px,3vw,48px) 72px;display:flex;flex-direction:column;gap:36px;max-width:1360px;width:100%">
+      <div key="{{ pageKey }}" style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;animation:mrpIn .6s .1s cubic-bezier(.2,.7,.2,1) both">
+        <div style="display:flex;flex-direction:column;gap:14px;flex:1;min-width:280px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:40px;height:2px;background:#ad172b;transform-origin:left;animation:mrpLine .7s .3s cubic-bezier(.2,.7,.2,1) both"></div>
+            <span style="font-size:11px;font-weight:700;letter-spacing:0.28em;text-transform:uppercase;color:#ad172b">{{ pageKicker }}</span>
+          </div>
+          <h1 style="margin:0;font-weight:900;font-stretch:125%;font-size:clamp(28px,3vw,40px);line-height:1.04;text-transform:uppercase">{{ pageTitle }}</h1>
+          <p style="margin:0;font-size:16px;color:#5a6688;line-height:1.55;max-width:640px;text-wrap:pretty">{{ pageSub }}</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="{{ searchPh }}" style="height:46px;width:250px;padding:0 16px;border:1px solid #dcdee6;border-radius:10px;background:#fff;font-size:14px;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          <sc-if value="{{ showUploadBtn }}">
+            <button onClick="{{ openUpload }}" style="height:46px;padding:0 22px;background:#ad172b;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="background:#8f1224">Upload presentation</button>
+          </sc-if>
+          <sc-if value="{{ showAddUserBtn }}">
+            <button onClick="{{ openAddUser }}" style="height:46px;padding:0 22px;background:#ad172b;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="background:#8f1224">Create user</button>
+          </sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{ showLibrary }}">
+        <sc-if value="{{ noFiles }}">
+          <div style="border:1px dashed #c9ccd8;border-radius:18px;padding:72px 24px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:#fff">
+            <div style="font-weight:800;font-stretch:115%;font-size:19px">{{ emptyTitle }}</div>
+            <div style="font-size:14px;color:#5a6688">{{ emptySub }}</div>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px">
+          <sc-for list="{{ cards }}" as="f" hint-placeholder-count="0">
+            <article style="background:#fff;border:1px solid #e6e6e1;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .35s,transform .35s cubic-bezier(.2,.7,.2,1);animation:mrpPop .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:{{ f.delay }}" style-hover="box-shadow:0 24px 50px rgba(6,31,92,0.14);transform:translateY(-4px)">
+              <button onClick="{{ f.present }}" style="padding:0;border:none;cursor:pointer;display:block;aspect-ratio:16/9;width:100%;background:#061f5c;position:relative;overflow:hidden">
+                <sc-if value="{{ f.hasThumb }}">
+                  <img src="{{ f.thumb }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.04)"></img>
+                </sc-if>
+                <sc-if value="{{ f.noThumb }}">
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:24px;text-align:left;background:#061f5c">
+                    <img src="assets/mark-check.png" alt="" style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;opacity:0.12"></img>
+                    <div style="width:32px;height:2px;background:#ad172b"></div>
+                    <div style="position:relative;color:#fff;font-weight:900;font-stretch:120%;font-size:20px;line-height:1.1;text-transform:uppercase">{{ f.title }}</div>
+                  </div>
+                </sc-if>
+                <span style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,0.96);color:#061f5c;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:5px 10px;border-radius:6px">{{ f.lang }}</span>
+              </button>
+              <div style="padding:22px 22px 18px;display:flex;flex-direction:column;gap:10px;flex:1">
+                <img src="{{ f.logo }}" alt="{{ f.companyLabel }}" style="height:{{ f.logoH }};width:auto;align-self:flex-start;margin-bottom:4px"></img>
+                <h3 style="margin:0;font-weight:800;font-stretch:110%;font-size:18px;line-height:1.25">{{ f.title }}</h3>
+                <sc-if value="{{ f.hasAr }}">
+                  <div dir="rtl" style="font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;color:#2b3a66">{{ f.titleAr }}</div>
+                </sc-if>
+                <p style="margin:0;font-size:14px;color:#5a6688;line-height:1.55;text-wrap:pretty">{{ f.desc }}</p>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid #f0f0ec">
+                  <span style="font-size:12px;color:#8a92a8;flex:1">{{ f.meta }}</span>
+                  <sc-if value="{{ f.canManage }}">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div style="display:flex">
+                        <sc-for list="{{ f.avatars }}" as="a">
+                          <span title="{{ a.name }}" style="width:26px;height:26px;border-radius:50%;background:#e9ecf4;border:2px solid #fff;margin-left:-6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#061f5c">{{ a.initials }}</span>
+                        </sc-for>
+                      </div>
+                      <span style="font-size:12px;font-weight:600;color:{{ f.accessColor }}">{{ f.accessLabel }}</span>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;padding:0 22px 22px">
+                <button onClick="{{ f.present }}" style="flex:1;height:44px;background:#061f5c;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s" style-hover="background:#ad172b">Present</button>
+                <sc-if value="{{ f.canManage }}">
+                  <button onClick="{{ f.access }}" style="height:44px;padding:0 16px;background:#fff;color:#061f5c;border:1px solid #d3d7e2;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap" style-hover="border-color:#061f5c">Access</button>
+                  <button onClick="{{ f.remove }}" title="Delete presentation" style="height:44px;padding:0 14px;background:#fff;color:#ad172b;border:1px solid #efd5d9;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer" style-hover="border-color:#ad172b">Delete</button>
+                </sc-if>
+              </div>
+            </article>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ showUsers }}">
+        <div style="background:#fff;border:1px solid #e6e6e1;border-radius:18px;overflow-x:auto;animation:mrpIn .6s .15s cubic-bezier(.2,.7,.2,1) both">
+          <div style="display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(120px,1.1fr) 120px minmax(200px,2.2fr) 150px;min-width:900px;gap:18px;padding:14px 24px;background:#fafaf7;border-bottom:1px solid #eeeeea;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8a92a8">
+            <span style="white-space:nowrap">User</span><span style="white-space:nowrap">Department</span><span style="white-space:nowrap">Role</span><span style="white-space:nowrap">Presentation access</span><span></span>
+          </div>
+          <sc-for list="{{ userRows }}" as="u" hint-placeholder-count="0">
+            <div style="display:grid;grid-template-columns:minmax(220px,2.2fr) minmax(120px,1.1fr) 120px minmax(200px,2.2fr) 150px;min-width:900px;gap:18px;padding:18px 24px;border-top:1px solid #f1f1ed;align-items:center;font-size:14px;transition:background .25s;animation:mrpIn .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:{{ u.delay }}" style-hover="background:#fafaf7">
+              <div style="display:flex;align-items:center;gap:14px;min-width:0">
+                <div style="width:40px;height:40px;border-radius:50%;background:{{ u.avBg }};color:{{ u.avFg }};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0">{{ u.initials }}</div>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.name }}</span>
+                  <span style="font-size:13px;color:#5a6688;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ u.email }}</span>
+                </div>
+              </div>
+              <span style="color:#5a6688">{{ u.dept }}</span>
+              <span><span style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap;background:{{ u.pillBg }};color:{{ u.pillFg }}">{{ u.roleLabel }}</span></span>
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ u.chips }}" as="c">
+                  <span style="font-size:12px;font-weight:600;padding:5px 10px;border-radius:7px;background:{{ c.bg }};color:{{ c.fg }}">{{ c.label }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:6px">
+                <button onClick="{{ u.edit }}" style="height:36px;padding:0 14px;background:#fff;color:#061f5c;border:1px solid #d3d7e2;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer" style-hover="border-color:#061f5c">Edit</button>
+                <sc-if value="{{ u.canRemove }}">
+                  <button onClick="{{ u.remove }}" style="height:36px;padding:0 12px;background:#fff;color:#ad172b;border:1px solid #efd5d9;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer" style-hover="border-color:#ad172b">Delete</button>
+                </sc-if>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noUsers }}">
+            <div style="padding:48px;text-align:center;color:#5a6688;font-size:14px">No users match your search.</div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ isLocal }}"><div><button onClick="{{ resetAll }}" style="background:none;border:none;color:#8a92a8;font-size:13px;cursor:pointer;padding:0;text-decoration:underline">Reset portal to default data</button></div></sc-if>
+      </sc-if>
+    </main>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showModal }}">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(4,16,48,0.55);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;animation:mrpFade .25s ease both">
+    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;width:100%;max-width:{{ modalW }};max-height:calc(100vh - 48px);overflow:auto;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,0.3);animation:mrpPop .4s cubic-bezier(.2,.7,.2,1) both">
+      <div style="display:flex;align-items:flex-start;gap:16px;padding:28px 30px 0">
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.2em;color:#ad172b;text-transform:uppercase">{{ modalKicker }}</div>
+          <h2 style="margin:0;font-weight:800;font-stretch:115%;font-size:22px;line-height:1.2">{{ modalTitle }}</h2>
+        </div>
+        <button onClick="{{ closeModal }}" style="background:#f1f2f6;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;color:#061f5c">×</button>
+      </div>
+
+      <div style="padding:24px 30px;display:flex;flex-direction:column;gap:18px">
+        <sc-if value="{{ isConfirm }}">
+          <p style="margin:0;font-size:15px;color:#3b4870;line-height:1.6">{{ confirmText }}</p>
+        </sc-if>
+
+        <sc-if value="{{ isUpload }}">
+          <label style="display:flex;flex-direction:column;gap:6px;padding:22px;border:1.5px dashed #c9ccd8;border-radius:12px;cursor:pointer;background:#fafaf7">
+            <span style="font-weight:700;font-size:15px">{{ fileLabel }}</span>
+            <span style="font-size:13px;color:#5a6688">Self-contained .html presentation file.</span>
+            <input type="file" accept=".html,.htm,text/html" onChange="{{ onPickFile }}" style="font-size:13px;margin-top:6px"></input>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Title
+            <input value="{{ form.title }}" onChange="{{ onTitle }}" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Short description
+            <textarea value="{{ form.desc }}" onChange="{{ onDesc }}" rows="2" style="padding:12px 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;resize:vertical;outline:none" style-focus="border-color:#061f5c"></textarea>
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Company
+              <select value="{{ form.company }}" onChange="{{ onCompany }}" style="height:46px;padding:0 10px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;background:#fff">
+                <option value="group">Med Right Group</option><option value="hpm">Med Right HPM</option><option value="insurance">Med Right Medical Insurance</option><option value="bedaya">Bedaya Holding</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Language
+              <select value="{{ form.lang }}" onChange="{{ onLang }}" style="height:46px;padding:0 10px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;background:#fff">
+                <option value="English">English</option><option value="Arabic">Arabic</option><option value="Bilingual">Bilingual</option>
+              </select>
+            </label>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isUserForm }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Full name
+              <input value="{{ uform.name }}" onChange="{{ onUName }}" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Department
+              <input value="{{ uform.dept }}" onChange="{{ onUDept }}" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+            </label>
+          </div>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Email
+            <input type="email" disabled="{{ emailLocked }}" value="{{ uform.email }}" onChange="{{ onUEmail }}" placeholder="name@med-right.com" style="height:46px;background:{{ emailBg }};padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          </label>
+          <sc-if value="{{ pwEditable }}">
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">{{ pwFieldLabel }}
+            <div style="display:flex;gap:8px">
+              <input value="{{ uform.pw }}" onChange="{{ onUPw }}" placeholder="{{ pwFieldPh }}" style="flex:1;height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none;font-family:ui-monospace,Menlo,monospace" style-focus="border-color:#061f5c"></input>
+              <button type="button" onClick="{{ genPw }}" style="height:46px;padding:0 14px;background:#f1f2f6;color:#061f5c;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap">Generate</button>
+            </div>
+          </label>
+          </sc-if>
+          <sc-if value="{{ showResetBtn }}">
+            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f5f4f0;border-radius:10px">
+              <div style="display:flex;flex-direction:column;gap:3px;flex:1">
+                <span style="font-size:13px;font-weight:700">Password</span>
+                <span style="font-size:13px;color:#5a6688">Send a secure reset link to this user’s email.</span>
+              </div>
+              <button type="button" onClick="{{ sendReset }}" style="height:40px;padding:0 14px;background:#fff;color:#061f5c;border:1px solid #d3d7e2;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="border-color:#061f5c">Send reset email</button>
+            </div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <span style="font-size:13px;font-weight:700">Role</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <sc-for list="{{ roleOpts }}" as="r">
+                <button type="button" onClick="{{ r.pick }}" style="display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1.5px solid {{ r.border }};border-radius:10px;background:{{ r.bg }};cursor:pointer;text-align:left;color:#061f5c">
+                  <span style="font-weight:700;font-size:14px">{{ r.label }}</span>
+                  <span style="font-size:12px;color:#5a6688">{{ r.sub }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showFilePicker }}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center">
+              <span style="font-size:13px;font-weight:700;flex:1">Presentation access</span>
+              <button type="button" onClick="{{ toggleAllFiles }}" style="background:none;border:none;color:#ad172b;font-size:13px;font-weight:700;cursor:pointer;padding:0">{{ allFilesLabel }}</button>
+            </div>
+            <div style="display:flex;flex-direction:column;border:1px solid #e6e6e1;border-radius:12px;overflow:hidden">
+              <sc-for list="{{ fileRows }}" as="r">
+                <button type="button" onClick="{{ r.toggle }}" style="display:flex;align-items:center;gap:14px;padding:12px 14px;border:none;border-bottom:1px solid #f1f1ed;background:{{ r.rowBg }};cursor:pointer;text-align:left;color:#061f5c">
+                  <span style="width:20px;height:20px;border-radius:6px;border:2px solid #061f5c;background:{{ r.box }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;flex-shrink:0">{{ r.tick }}</span>
+                  <span style="width:64px;height:36px;border-radius:6px;overflow:hidden;background:#061f5c;flex-shrink:0;display:block">
+                    <sc-if value="{{ r.hasThumb }}"><img src="{{ r.thumb }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></img></sc-if>
+                  </span>
+                  <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                    <span style="font-weight:700;font-size:14px">{{ r.title }}</span>
+                    <span style="font-size:12px;color:#5a6688">{{ r.sub }}</span>
+                  </span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noFileRows }}"><div style="padding:18px;font-size:13px;color:#5a6688">No presentations uploaded yet.</div></sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ superNote }}">
+          <div style="font-size:13px;color:#5a6688;background:#f5f4f0;border-radius:10px;padding:12px 14px">Super admins can see, upload and manage every presentation.</div>
+        </sc-if>
+
+        <sc-if value="{{ showUserPicker }}">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center">
+              <span style="font-size:13px;font-weight:700;flex:1">Who can see this presentation</span>
+              <button type="button" onClick="{{ toggleAllUsers }}" style="background:none;border:none;color:#ad172b;font-size:13px;font-weight:700;cursor:pointer;padding:0">{{ allUsersLabel }}</button>
+            </div>
+            <div style="display:flex;flex-direction:column;border:1px solid #e6e6e1;border-radius:12px;overflow:hidden">
+              <sc-for list="{{ userPickRows }}" as="r">
+                <button type="button" onClick="{{ r.toggle }}" style="display:flex;align-items:center;gap:14px;padding:12px 14px;border:none;border-bottom:1px solid #f1f1ed;background:{{ r.rowBg }};cursor:pointer;text-align:left;color:#061f5c">
+                  <span style="width:20px;height:20px;border-radius:6px;border:2px solid #061f5c;background:{{ r.box }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;flex-shrink:0">{{ r.tick }}</span>
+                  <span style="width:32px;height:32px;border-radius:50%;background:#e9ecf4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">{{ r.initials }}</span>
+                  <span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
+                    <span style="font-weight:700;font-size:14px">{{ r.name }}</span>
+                    <span style="font-size:12px;color:#5a6688">{{ r.email }}</span>
+                  </span>
+                  <span style="font-size:12px;color:#5a6688;white-space:nowrap">{{ r.dept }}</span>
+                </button>
+              </sc-for>
+              <sc-if value="{{ noUserRows }}"><div style="padding:18px;font-size:13px;color:#5a6688">No users yet. Create users from the Users page.</div></sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ hasError }}"><div style="font-size:14px;color:#ad172b;background:#fbeef0;border-radius:8px;padding:10px 14px">{{ error }}</div></sc-if>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;padding:18px 30px;border-top:1px solid #eeeeea;background:#fafaf7;border-radius:0 0 20px 20px">
+        <button onClick="{{ closeModal }}" style="height:44px;padding:0 18px;background:#fff;color:#061f5c;border:1px solid #d3d7e2;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+        <button onClick="{{ submitModal }}" style="height:44px;padding:0 22px;background:{{ submitBg }};color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">{{ submitLabel }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}">
+  <div style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);animation:mrpToast .4s cubic-bezier(.2,.7,.2,1) both;z-index:60;background:#061f5c;color:#fff;padding:14px 20px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 14px 40px rgba(6,31,92,0.3);display:flex;align-items:center;gap:12px">
+    <span style="width:8px;height:8px;border-radius:50%;background:#ad172b;box-shadow:0 0 0 3px rgba(173,23,43,0.3)"></span>{{ toast }}
+  </div>
+</sc-if>
+
+<sc-if value="{{ showViewer }}">
+  <div style="position:fixed;inset:0;z-index:100;background:#030d2a;display:flex;flex-direction:column;animation:mrpFade .35s ease both">
+    <div style="height:56px;flex-shrink:0;display:flex;align-items:center;gap:18px;padding:0 16px 0 22px;color:#fff;border-bottom:1px solid #16285e">
+      <img src="assets/logo-group-white.png" alt="Med Right Group" style="height:24px;width:auto"></img>
+      <div style="width:1px;height:22px;background:#2b4180"></div>
+      <span style="font-size:14px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ viewerTitle }}</span>
+      <button onClick="{{ viewerFullscreen }}" style="height:36px;padding:0 16px;background:#ad172b;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">Full screen</button>
+      <button onClick="{{ closeViewer }}" style="height:36px;padding:0 16px;background:transparent;color:#fff;border:1px solid #2b4180;border-radius:8px;font-size:13px;cursor:pointer">Close</button>
+    </div>
+    <sc-if value="{{ viewerReady }}">
+      <iframe ref="{{ frameRef }}" src="{{ viewerUrl }}" allow="fullscreen" allowFullScreen="{{ true }}" style="flex:1;width:100%;border:none;background:#061f5c;animation:mrpPop .6s .1s cubic-bezier(.2,.7,.2,1) both"></iframe>
+    </sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showDemoBadge }}">
+  <div style="position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.96);color:#061f5c;border:1px solid #e1e3ea;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(6,31,92,0.12);animation:mrpFade .6s 1.2s ease both">
+    <span style="width:7px;height:7px;border-radius:50%;background:#ad172b"></span>Demo mode · data stays in this browser
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const COMPANIES = {
+  group: { label: 'Med Right Group', logo: 'assets/logo-group.png', h: '16px' },
+  hpm: { label: 'Med Right HPM', logo: 'assets/logo-hpm.png', h: '24px' },
+  insurance: { label: 'Med Right Medical Insurance', logo: 'assets/logo-insurance.png', h: '20px' },
+  bedaya: { label: 'Bedaya Holding', logo: 'assets/logo-bedaya.png', h: '17px' }
+};
+const initials = n => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const genPassword = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (const n of crypto.getRandomValues(new Uint32Array(10))) s += c[n % c.length]; return s.slice(0, 4) + '-' + s.slice(4) + '!'; };
+
+class Component extends DCLogic {
+  state = { booting: true, mode: 'local', me: null, users: [], files: [], page: 'library', search: '', le: '', lp: '', showPw: false, loginErr: '', loginInfo: '', busy: false, saving: false, modal: null, target: null, form: {}, uform: {}, sel: [], error: '', viewer: null, toast: '' };
+  frameRef = React.createRef();
+  async componentDidMount() {
+    try {
+      const mod = await import(new URL('backend.js', document.baseURI).href);
+      this.be = await mod.createBackend();
+      await this.be.start(snap => this.setState(s => ({
+        mode: snap.mode, me: snap.me, users: snap.users, files: snap.files, booting: false,
+        loginErr: snap.authError || (snap.me ? '' : s.loginErr),
+        page: snap.me && s.me && snap.me.id === s.me.id ? s.page : 'library'
+      })));
+      this.setState({ booting: false });
+    } catch (e) { console.error(e); this.setState({ booting: false, loginErr: 'Could not connect to the portal service. Check your connection and refresh.' }); }
+  }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3400); }
+  async login(e) {
+    e && e.preventDefault();
+    const { le, lp } = this.state;
+    if (!this.be) return;
+    if (!le.trim() || !lp) return this.setState({ loginErr: 'Enter your email and password.', loginInfo: '' });
+    this.setState({ busy: true, loginErr: '', loginInfo: '' });
+    try { await this.be.login(le.trim(), lp); this.setState({ lp: '', search: '' }); }
+    catch (err) { this.setState({ loginErr: err.message }); }
+    this.setState({ busy: false });
+  }
+  async forgot() {
+    const em = this.state.le.trim();
+    if (!em) return this.setState({ loginErr: 'Enter your email above, then select Reset it.', loginInfo: '' });
+    try { await this.be.resetPassword(em); this.setState({ loginInfo: 'If an account exists for ' + em + ', a reset link is on its way.', loginErr: '' }); }
+    catch (err) { this.setState({ loginInfo: err.message, loginErr: '' }); }
+  }
+  async present(f) {
+    this.setState({ viewer: { title: f.title, url: null } });
+    try { const url = await this.be.fileUrl(f); this.setState({ viewer: { title: f.title, url } }); }
+    catch (e) { this.setState({ viewer: null }); this.flash('This file is not available.'); }
+  }
+  async submit() {
+    const s = this.state, err = m => this.setState({ error: m });
+    if (s.saving) return;
+    const run = async (fn, msg) => { this.setState({ saving: true, error: '' }); try { await fn(); this.setState({ modal: null }); if (msg) this.flash(msg); } catch (e) { err(e.message); } this.setState({ saving: false }); };
+    if (s.modal === 'confirm') {
+      const t = s.target;
+      if (t.kind === 'user') return run(() => this.be.deleteUser(t.id), t.name + ' was deleted.');
+      const f = s.files.find(x => x.id === t.id);
+      return run(() => this.be.deleteFile(f), 'Presentation deleted.');
+    }
+    if (s.modal === 'access') return run(() => this.be.setFileAccess(s.target, [...s.sel]), 'Access updated.');
+    if (s.modal === 'upload') {
+      const fm = s.form;
+      if (!fm.file) return err('Choose an .html presentation file.');
+      if (!fm.title || !fm.title.trim()) return err('Add a title.');
+      return run(() => this.be.uploadFile(fm.file, { title: fm.title.trim(), titleAr: '', desc: (fm.desc || '').trim(), lang: fm.lang || 'English', company: fm.company || 'group', access: [...s.sel] }), 'Presentation uploaded.');
+    }
+    if (s.modal === 'user') {
+      const u = s.uform, editing = !!s.target;
+      const email = (u.email || '').trim().toLowerCase();
+      if (!u.name || !u.name.trim()) return err('Add the user’s full name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Enter a valid email address.');
+      if (!editing && (!u.pw || u.pw.length < 6)) return err('Set a password of at least 6 characters.');
+      if (editing && u.pw && u.pw.length < 6) return err('Password must be at least 6 characters.');
+      const supers = s.users.filter(x => x.role === 'super');
+      if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
+      const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, fileIds: [...s.sel] };
+      return editing ? run(() => this.be.updateUser(s.target, rec), 'User updated.') : run(() => this.be.createUser(rec), 'User created. Share the email and password with them.');
+    }
+  }
+  renderVals() {
+    const s = this.state, me = s.me;
+    const isSuper = !!me && me.role === 'super';
+    const isLocal = s.mode === 'local';
+    const page = isSuper ? s.page : 'library';
+    const q = s.search.trim().toLowerCase();
+    const nameOf = id => s.users.find(u => u.id === id);
+    const viewers = s.users.filter(u => u.role === 'user');
+    const all = s.files;
+    const visible = all.filter(f => !q || ((f.title || '') + ' ' + (f.titleAr || '') + ' ' + (f.desc || '')).toLowerCase().includes(q));
+    const cards = visible.map((f, i) => {
+      const co = COMPANIES[f.company] || COMPANIES.group;
+      const acc = (f.access || []).map(nameOf).filter(Boolean);
+      return {
+        ...f, hasThumb: !!f.thumb, noThumb: !f.thumb, hasAr: !!f.titleAr, canManage: isSuper, delay: (0.15 + i * 0.08).toFixed(2) + 's',
+        logo: co.logo, logoH: co.h, companyLabel: co.label, meta: 'Added ' + fmt(f.addedAt),
+        avatars: acc.slice(0, 3).map(u => ({ name: u.name, initials: initials(u.name) })),
+        accessLabel: acc.length === 0 ? 'No access yet' : acc.length + (acc.length === 1 ? ' user' : ' users'),
+        accessColor: acc.length ? '#061f5c' : '#ad172b',
+        present: () => this.present(f),
+        access: () => this.setState({ modal: 'access', target: f.id, sel: [...(f.access || [])], error: '' }),
+        remove: () => this.setState({ modal: 'confirm', target: { kind: 'file', id: f.id, name: f.title }, error: '' })
+      };
+    });
+    const userRows = s.users.filter(u => !q || (u.name + ' ' + u.email + ' ' + u.dept).toLowerCase().includes(q)).map((u, i) => {
+      const files = all.filter(f => (f.access || []).includes(u.id));
+      const chips = u.role === 'super' ? [{ label: 'All presentations', bg: '#eef0f6', fg: '#061f5c' }] : files.length ? files.map(f => ({ label: f.title, bg: '#eef0f6', fg: '#061f5c' })) : [{ label: 'No access', bg: '#fbeef0', fg: '#ad172b' }];
+      return {
+        ...u, initials: initials(u.name), chips, delay: (0.2 + i * 0.05).toFixed(2) + 's',
+        avBg: u.role === 'super' ? '#061f5c' : '#e9ecf4', avFg: u.role === 'super' ? '#fff' : '#061f5c',
+        pillBg: u.role === 'super' ? '#fbe9eb' : '#eef0f6', pillFg: u.role === 'super' ? '#ad172b' : '#061f5c', roleLabel: u.role === 'super' ? 'Super Admin' : 'User',
+        canRemove: !!me && u.id !== me.id,
+        edit: () => this.setState({ modal: 'user', target: u.id, uform: { name: u.name, email: u.email, dept: u.dept === '—' ? '' : u.dept, role: u.role, pw: '' }, sel: files.map(f => f.id), error: '' }),
+        remove: () => this.setState({ modal: 'confirm', target: { kind: 'user', id: u.id, name: u.name }, error: '' })
+      };
+    });
+    const m = s.modal, editingUser = m === 'user' && !!s.target;
+    const meta = {
+      upload: ['Library', 'Upload a presentation', 'Upload', '620px'],
+      access: ['Access', (all.find(f => f.id === s.target) || {}).title, 'Save access', '580px'],
+      user: ['Users', editingUser ? 'Edit user' : 'Create a user', editingUser ? 'Save changes' : 'Create user', '620px'],
+      confirm: ['Please confirm', s.target && s.target.kind === 'user' ? 'Delete user?' : 'Delete presentation?', 'Delete', '460px']
+    }[m] || ['', '', '', '540px'];
+    const sel = s.sel;
+    const toggle = id => this.setState({ sel: sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id], error: '' });
+    const fileRows = all.map(f => { const on = sel.includes(f.id); return { title: f.title, sub: (COMPANIES[f.company] || COMPANIES.group).label + ' · ' + f.lang, thumb: f.thumb, hasThumb: !!f.thumb, box: on ? '#061f5c' : '#fff', tick: on ? '✓' : '', rowBg: on ? '#f6f7fb' : '#fff', toggle: () => toggle(f.id) }; });
+    const userPickRows = viewers.map(u => { const on = sel.includes(u.id); return { name: u.name, email: u.email, dept: u.dept, initials: initials(u.name), box: on ? '#061f5c' : '#fff', tick: on ? '✓' : '', rowBg: on ? '#f6f7fb' : '#fff', toggle: () => toggle(u.id) }; });
+    const allF = all.length && all.every(f => sel.includes(f.id));
+    const allU = viewers.length && viewers.every(u => sel.includes(u.id));
+    const upF = (k, v) => this.setState({ form: { ...this.state.form, [k]: v } });
+    const upU = (k, v) => this.setState({ uform: { ...this.state.uform, [k]: v }, error: '' });
+    const role = s.uform.role || 'user';
+    const canPw = !this.be || this.be.canSetPasswords;
+    const emailLocked = editingUser && !isLocal;
+    const label = meta[2];
+    return {
+      booting: s.booting, signedOut: !s.booting && !me, signedIn: !!me, pageKey: page, isLocal,
+      showDemoBadge: !s.booting && isLocal,
+      loginEmail: s.le, loginPw: s.lp,
+      onLoginEmail: e => this.setState({ le: e.target.value, loginErr: '', loginInfo: '' }),
+      onLoginPw: e => this.setState({ lp: e.target.value, loginErr: '' }),
+      pwType: s.showPw ? 'text' : 'password', pwToggleLabel: s.showPw ? 'Hide' : 'Show', togglePw: () => this.setState({ showPw: !s.showPw }),
+      doLogin: e => this.login(e), loginLabel: s.busy ? 'Signing in…' : 'Sign in', forgotPw: () => this.forgot(),
+      hasLoginError: !!s.loginErr, loginError: s.loginErr, hasLoginInfo: !!s.loginInfo, loginInfo: s.loginInfo,
+      me: me ? { name: me.name, initials: initials(me.name), roleLabel: isSuper ? 'Super Admin · Marketing' : me.dept, roleColor: '#aab6d3' } : {},
+      signOut: () => { this.setState({ search: '', modal: null }); this.be && this.be.logout(); },
+      nav: (isSuper ? [['library', 'Presentations', all.length], ['users', 'Users', s.users.length]] : [['library', 'My presentations', all.length]]).map(([k, l, c]) => ({ label: l, count: c, bg: page === k ? 'rgba(255,255,255,0.10)' : 'transparent', fg: page === k ? '#fff' : '#c4cde4', dot: page === k ? '#ad172b' : 'rgba(255,255,255,0.25)', go: () => this.setState({ page: k, search: '' }) })),
+      pageKicker: page === 'users' ? 'Super Admin' : isSuper ? 'Library' : 'Welcome, ' + (me ? (me.name || '').split(' ')[0] : ''),
+      pageTitle: page === 'users' ? 'Users & access' : isSuper ? 'Presentations' : 'Your presentations',
+      pageSub: page === 'users' ? 'Create accounts, choose which presentations each person can open, and remove access at any time.' : isSuper ? 'Upload presentations and decide exactly who can see each one.' : 'Presentations the Marketing Department has shared with you. Open one to present it full screen.',
+      search: s.search, onSearch: e => this.setState({ search: e.target.value }), searchPh: page === 'users' ? 'Search users' : 'Search presentations',
+      showUploadBtn: isSuper && page === 'library', showAddUserBtn: isSuper && page === 'users',
+      showLibrary: !!me && page === 'library', showUsers: isSuper && page === 'users',
+      cards, noFiles: !!me && cards.length === 0,
+      emptyTitle: q && all.length ? 'No matches' : isSuper ? 'No presentations yet' : 'Nothing shared with you yet',
+      emptySub: q && all.length ? 'Try a different search.' : isSuper ? 'Upload your first presentation to get started.' : 'When Marketing gives you access to a presentation, it will appear here.',
+      userRows, noUsers: userRows.length === 0,
+      openUpload: () => this.setState({ modal: 'upload', target: null, form: { lang: 'English', company: 'group' }, sel: [], error: '' }),
+      openAddUser: () => this.setState({ modal: 'user', target: null, uform: { role: 'user', pw: genPassword() }, sel: [], error: '' }),
+      resetAll: async () => { if (this.be && this.be.reset) { await this.be.reset(); this.flash('Portal reset to default data.'); } },
+      showModal: !!m, isConfirm: m === 'confirm', isUpload: m === 'upload', isUserForm: m === 'user',
+      confirmText: s.target && s.target.kind === 'user' ? s.target.name + ' will no longer be able to sign in, and their access to all presentations will be removed.' : s.target && s.target.name ? '“' + s.target.name + '” will be removed from the portal for everyone.' : '',
+      showFilePicker: m === 'user' && role === 'user', superNote: m === 'user' && role === 'super',
+      showUserPicker: m === 'upload' || m === 'access',
+      modalKicker: meta[0], modalTitle: meta[1], submitLabel: s.saving ? 'Saving…' : label, modalW: meta[3], submitBg: m === 'confirm' ? '#ad172b' : '#061f5c',
+      closeModal: () => !s.saving && this.setState({ modal: null }), stop: e => e.stopPropagation(), submitModal: () => this.submit(),
+      form: s.form, uform: s.uform,
+      fileLabel: s.form.file ? s.form.file.name : 'Choose presentation file',
+      onPickFile: e => { const file = e.target.files[0]; if (!file) return; this.setState({ form: { ...this.state.form, file, title: this.state.form.title || file.name.replace(/\.html?$/i, '').replace(/\s*\(\d+\)$/, '') }, error: '' }); },
+      onTitle: e => upF('title', e.target.value), onDesc: e => upF('desc', e.target.value), onLang: e => upF('lang', e.target.value), onCompany: e => upF('company', e.target.value),
+      onUName: e => upU('name', e.target.value), onUEmail: e => upU('email', e.target.value), onUDept: e => upU('dept', e.target.value), onUPw: e => upU('pw', e.target.value),
+      genPw: () => upU('pw', genPassword()),
+      emailLocked, emailBg: emailLocked ? '#f5f4f0' : '#fff',
+      pwEditable: m === 'user' && (canPw || !editingUser), showResetBtn: editingUser && !canPw,
+      sendReset: async () => { try { await this.be.resetPassword(s.uform.email); this.flash('Reset email sent to ' + s.uform.email + '.'); } catch (e) { this.setState({ error: e.message }); } },
+      pwFieldLabel: editingUser ? 'New password' : 'Password', pwFieldPh: editingUser ? 'Leave blank to keep current password' : 'At least 6 characters',
+      roleOpts: [['user', 'User', 'Sees assigned presentations'], ['super', 'Super Admin', 'Full control · Marketing']].map(([k, l, sub]) => ({ label: l, sub, border: role === k ? '#061f5c' : '#e1e3ea', bg: role === k ? '#f6f7fb' : '#fff', pick: () => upU('role', k) })),
+      fileRows, noFileRows: fileRows.length === 0, allFilesLabel: allF ? 'Clear all' : 'Select all',
+      toggleAllFiles: () => this.setState({ sel: allF ? [] : all.map(f => f.id) }),
+      userPickRows, noUserRows: userPickRows.length === 0, allUsersLabel: allU ? 'Clear all' : 'Select all',
+      toggleAllUsers: () => this.setState({ sel: allU ? [] : viewers.map(u => u.id) }),
+      hasError: !!s.error, error: s.error,
+      hasToast: !!s.toast, toast: s.toast,
+      showViewer: !!s.viewer, viewerReady: !!(s.viewer && s.viewer.url), viewerUrl: s.viewer && s.viewer.url, viewerTitle: s.viewer && s.viewer.title,
+      frameRef: this.frameRef,
+      viewerFullscreen: () => { const el = this.frameRef.current; if (el && el.requestFullscreen) el.requestFullscreen(); },
+      closeViewer: () => { const v = s.viewer; if (v && v.url && v.url.startsWith('blob:')) URL.revokeObjectURL(v.url); this.setState({ viewer: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
