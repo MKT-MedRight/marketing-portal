@@ -25,7 +25,9 @@ Open the site and sign in as `abdulrahman.elqolally@med-right.com`. The portal c
 - **Upload presentation** uploads a new `.html` deck (compressed and stored in Firestore — no paid plan needed).
 
 ## Good to know
-- **Deleting a user** removes their access immediately; they can no longer open anything. To free the email for reuse, also delete it in Firebase Console › Authentication › Users.
+- **Always create users in the portal** (Users › Create user), not in Firebase Console. An account made only in Firebase Console has no portal profile, so it is told it "does not have access". To fix one, create the user in the portal with the same email: the portal sees the account exists, emails them a link to set a new password, and gives them their presentations at their next sign-in.
+- **After updating the portal files, publish `firestore.rules` again** (Firestore › Rules › replace everything › Publish). New users can't finish signing in with the old rules.
+- **Deleting a user** removes their access immediately; they can no longer open anything. To add them back later, create them again with the same email: they get a reset link and sign in as before.
 - **Passwords**: Super Admins set the password when creating a user. Later changes go through **Send reset email** (Edit user) or **Reset it** on the login page.
 - **Privacy**: the two starting presentations live in the GitHub repository, so anyone with their direct link can open them. Decks uploaded through the portal are stored in Firestore and are only listed to users with access. For confidential decks, upload them through the portal (and you can delete the `presentations/` HTML files from GitHub).
 - Without a filled-in `firebase-config.js`, the portal runs in **demo mode** (data stays in one browser).

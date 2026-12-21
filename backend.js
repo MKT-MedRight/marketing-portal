@@ -29,8 +29,13 @@ async function firebaseBackend(cfg) {
   const gzip = async blob => new Uint8Array(await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   const gunzip = async bytes => new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
   const cache = {};
+  // A second, in-memory Auth instance creates accounts without signing the Super Admin out.
   let secAuth = null;
-  const second = () => (secAuth = secAuth || A.getAuth(initializeApp(cfg, 'secondary')));
+  const second = () => (secAuth = secAuth || A.initializeAuth(initializeApp(cfg, 'secondary'), { persistence: A.inMemoryPersistence }));
+  // An invite holds a new user's profile and access until their first sign-in. It lets an account
+  // that exists in Authentication without a portal profile (made in Firebase Console, re-added after
+  // being deleted, or left half-made by a failed save) finish setting itself up.
+  const inviteRef = email => F.doc(db, 'invites', (email || '').toLowerCase());
   const BOOT = (cfg.superAdminEmail || 'abdulrahman.elqolally@med-right.com').toLowerCase();
   let cb = () => {}, me = null, users = [], files = [], authError = '';
   let meUnsub = null, listUnsubs = [], listKey = '';
@@ -45,7 +50,7 @@ async function firebaseBackend(cfg) {
     const onFiles = q => F.onSnapshot(q, s => { files = s.docs.map(d => ({ id: d.id, ...d.data() })).sort(byDate); emit(); }, e => console.error(e));
     if (me.role === 'super') {
       listUnsubs.push(onFiles(F.collection(db, 'files')));
-      listUnsubs.push(F.onSnapshot(F.collection(db, 'users'), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name)); emit(); }, e => console.error(e)));
+      listUnsubs.push(F.onSnapshot(F.collection(db, 'users'), s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || '')); emit(); }, e => console.error(e)));
     } else {
       users = [me];
       listUnsubs.push(onFiles(F.query(F.collection(db, 'files'), F.where('access', 'array-contains', me.id))));
@@ -58,6 +63,23 @@ async function firebaseBackend(cfg) {
     if (existing.empty) for (const f of SEED_FILES) { const { id, ...rest } = f; await F.setDoc(F.doc(db, 'files', id), { ...rest, access: [] }); }
   }
 
+  async function claimInvite(user, ref) {
+    const email = (user.email || '').toLowerCase();
+    const inv = await F.getDoc(inviteRef(email));
+    if (!inv.exists()) return false;
+    const { name, dept, role, fileIds } = inv.data();
+    if (role === 'user') for (const fid of fileIds || []) {
+      try { await F.updateDoc(F.doc(db, 'files', fid), { access: F.arrayUnion(user.uid) }); } catch (e) { console.warn('Could not add access to ' + fid, e); }
+    }
+    await F.setDoc(ref, { name, email, dept, role });
+    try { await F.deleteDoc(inviteRef(email)); } catch (e) {}
+    return true;
+  }
+
+  const loadMsg = e => e && e.code === 'permission-denied'
+    ? 'The portal could not read your account. Ask the Marketing Department to publish the latest Firestore rules.'
+    : 'Could not load your account. Check your connection and try again.';
+
   async function onUser(user) {
     if (meUnsub) { meUnsub(); meUnsub = null; }
     clearLists();
@@ -67,20 +89,25 @@ async function firebaseBackend(cfg) {
       const snap = await F.getDoc(ref);
       if (!snap.exists()) {
         if ((user.email || '').toLowerCase() === BOOT) await bootstrap(user, ref);
-        else return fail('This account does not have access. Contact the Marketing Department.');
+        else if (!(await claimInvite(user, ref))) return fail('This account does not have access. Contact the Marketing Department.');
       }
-    } catch (e) { console.error(e); return fail('Could not load your account. Check the Firestore rules.'); }
+    } catch (e) { console.error(e); return fail(loadMsg(e)); }
     meUnsub = F.onSnapshot(ref, s => {
       if (!s.exists()) return fail('Your access has been removed. Contact the Marketing Department.');
       me = { id: s.id, ...s.data() }; authError = '';
       subscribeLists(); emit();
-    });
+    }, e => { console.error(e); fail(loadMsg(e)); });
   }
 
   const authMsg = e => ({
     'auth/invalid-credential': 'Email or password is incorrect.', 'auth/wrong-password': 'Email or password is incorrect.', 'auth/user-not-found': 'Email or password is incorrect.', 'auth/invalid-email': 'Enter a valid email address.',
     'auth/too-many-requests': 'Too many attempts. Try again in a few minutes.', 'auth/network-request-failed': 'No connection. Check your internet and try again.',
-    'auth/email-already-in-use': 'This email already has an account. If it belonged to a deleted user, remove it in Firebase Console › Authentication first.', 'auth/weak-password': 'Password must be at least 6 characters.'
+    'auth/email-already-in-use': 'This email already has an account.', 'auth/weak-password': 'Password must be at least 6 characters.',
+    'auth/password-does-not-meet-requirements': 'This password does not meet the password rules set in Firebase. Use a longer password with letters, numbers and a symbol.',
+    'auth/user-disabled': 'This account has been turned off. Contact the Marketing Department.',
+    'auth/operation-not-allowed': 'Email and password sign-in is turned off. Turn it on in Firebase Console › Authentication › Sign-in method.',
+    'permission-denied': 'The portal’s security rules blocked this. Publish the latest firestore.rules in Firebase Console › Firestore › Rules.',
+    'unavailable': 'No connection. Check your internet and try again.'
   }[e && e.code] || (e && e.message) || 'Something went wrong.');
   const wrap = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.error(e); throw new Error(authMsg(e)); } };
 
@@ -102,13 +129,36 @@ async function firebaseBackend(cfg) {
     resetPassword: wrap(email => A.sendPasswordResetEmail(auth, email)),
     canSetPasswords: false,
     createUser: wrap(async ({ name, email, dept, role, pw, fileIds }) => {
-      const cred = await A.createUserWithEmailAndPassword(second(), email, pw);
-      const uid = cred.user.uid; await A.signOut(second());
+      email = email.trim().toLowerCase();
+      if (users.some(u => (u.email || '').toLowerCase() === email)) throw new Error('A user with this email already exists.');
+      // Save the invite first: if a later step fails, the user still finishes setting up at first sign-in.
+      await F.setDoc(inviteRef(email), { name, email, dept, role, fileIds: role === 'user' ? fileIds : [], createdAt: today() });
+      let cred;
+      try { cred = await A.createUserWithEmailAndPassword(second(), email, pw); }
+      catch (e) {
+        if (e && e.code === 'auth/email-already-in-use') {
+          // The sign-in account exists already, so its password can't be set from here: send a reset link.
+          let resetSent = true;
+          try { await A.sendPasswordResetEmail(auth, email); } catch (e2) { console.error(e2); resetSent = false; }
+          return { existing: true, resetSent };
+        }
+        try { await F.deleteDoc(inviteRef(email)); } catch (e2) {}
+        throw e;
+      }
+      const uid = cred.user.uid;
+      try { await A.signOut(second()); } catch (e) {}
       await F.setDoc(F.doc(db, 'users', uid), { name, email, dept, role });
       await syncAccess(uid, role, fileIds);
+      try { await F.deleteDoc(inviteRef(email)); } catch (e) {}
+      return { existing: false };
     }),
     updateUser: wrap(async (id, { name, dept, role, fileIds }) => { await F.updateDoc(F.doc(db, 'users', id), { name, dept, role }); await syncAccess(id, role, fileIds); }),
-    deleteUser: wrap(async id => { await syncAccess(id, 'user', []); await F.deleteDoc(F.doc(db, 'users', id)); }),
+    deleteUser: wrap(async id => {
+      const u = users.find(x => x.id === id);
+      await syncAccess(id, 'user', []);
+      await F.deleteDoc(F.doc(db, 'users', id));
+      if (u && u.email) { try { await F.deleteDoc(inviteRef(u.email)); } catch (e) {} }
+    }),
     setFileAccess: wrap((fid, uids) => F.updateDoc(F.doc(db, 'files', fid), { access: uids })),
     uploadFile: wrap(async (file, meta) => {
       if (file.size > 40 * 1024 * 1024) throw new Error('File is too large (max 40 MB).');

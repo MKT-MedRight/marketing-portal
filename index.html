@@ -446,14 +446,19 @@ class Component extends DCLogic {
       this.setState({ booting: false });
     } catch (e) { console.error(e); this.setState({ booting: false, loginErr: 'Could not connect to the portal service. Check your connection and refresh.' }); }
   }
-  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3400); }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), Math.max(3400, t.length * 60)); }
   async login(e) {
     e && e.preventDefault();
     const { le, lp } = this.state;
     if (!this.be) return;
     if (!le.trim() || !lp) return this.setState({ loginErr: 'Enter your email and password.', loginInfo: '' });
     this.setState({ busy: true, loginErr: '', loginInfo: '' });
-    try { await this.be.login(le.trim(), lp); this.setState({ lp: '', search: '' }); }
+    // Passwords are often pasted from a message with a stray space or line break: try without it first.
+    try {
+      try { await this.be.login(le.trim(), lp.trim()); }
+      catch (err) { if (lp.trim() !== lp) await this.be.login(le.trim(), lp); else throw err; }
+      this.setState({ lp: '', search: '' });
+    }
     catch (err) { this.setState({ loginErr: err.message }); }
     this.setState({ busy: false });
   }
@@ -471,7 +476,7 @@ class Component extends DCLogic {
   async submit() {
     const s = this.state, err = m => this.setState({ error: m });
     if (s.saving) return;
-    const run = async (fn, msg) => { this.setState({ saving: true, error: '' }); try { await fn(); this.setState({ modal: null }); if (msg) this.flash(msg); } catch (e) { err(e.message); } this.setState({ saving: false }); };
+    const run = async (fn, msg) => { this.setState({ saving: true, error: '' }); try { const r = await fn(); this.setState({ modal: null }); const t = typeof msg === 'function' ? msg(r) : msg; if (t) this.flash(t); } catch (e) { err(e.message); } this.setState({ saving: false }); };
     if (s.modal === 'confirm') {
       const t = s.target;
       if (t.kind === 'user') return run(() => this.be.deleteUser(t.id), t.name + ' was deleted.');
@@ -486,7 +491,7 @@ class Component extends DCLogic {
       return run(() => this.be.uploadFile(fm.file, { title: fm.title.trim(), titleAr: '', desc: (fm.desc || '').trim(), lang: fm.lang || 'English', company: fm.company || 'group', access: [...s.sel] }), 'Presentation uploaded.');
     }
     if (s.modal === 'user') {
-      const u = s.uform, editing = !!s.target;
+      const u = { ...s.uform, pw: (s.uform.pw || '').trim() }, editing = !!s.target;
       const email = (u.email || '').trim().toLowerCase();
       if (!u.name || !u.name.trim()) return err('Add the user’s full name.');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Enter a valid email address.');
@@ -495,7 +500,9 @@ class Component extends DCLogic {
       const supers = s.users.filter(x => x.role === 'super');
       if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
       const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, fileIds: [...s.sel] };
-      return editing ? run(() => this.be.updateUser(s.target, rec), 'User updated.') : run(() => this.be.createUser(rec), 'User created. Share the email and password with them.');
+      return editing ? run(() => this.be.updateUser(s.target, rec), 'User updated.') : run(() => this.be.createUser(rec), r => !r || !r.existing ? 'User created. Share the email and password with them.'
+        : r.resetSent ? rec.email + ' already had a sign-in account, so we emailed them a link to set a new password. They get access when they sign in.'
+        : rec.email + ' already had a sign-in account. They get access when they sign in with their old password, or after choosing Reset it on the sign-in page.');
     }
   }
   renderVals() {

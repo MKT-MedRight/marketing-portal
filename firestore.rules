@@ -7,15 +7,35 @@ service cloud.firestore {
     // Change this email if your first Super Admin uses a different address (must match firebase-config.js)
     function isBootstrap() { return signedIn() && request.auth.token.email == 'abdulrahman.elqolally@med-right.com'; }
 
+    // The invite a Super Admin saved for the signed-in user's email, used once at their first sign-in.
+    function myEmail() { return signedIn() && request.auth.token.email is string ? request.auth.token.email.lower() : ''; }
+    function invitePath() { return /databases/$(database)/documents/invites/$(myEmail()); }
+    function hasInvite() { return signedIn() && myEmail() != '' && exists(invitePath()); }
+    function invite() { return get(invitePath()).data; }
+
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isSuper());
-      allow create: if isSuper() || (isBootstrap() && request.auth.uid == uid && request.resource.data.role == 'super');
+      allow create: if isSuper()
+        || (isBootstrap() && request.auth.uid == uid && request.resource.data.role == 'super')
+        || (hasInvite() && request.auth.uid == uid
+            && request.resource.data.role == invite().role
+            && request.resource.data.email == myEmail());
       allow update, delete: if isSuper();
+    }
+
+    match /invites/{email} {
+      allow read, delete: if isSuper() || (signedIn() && myEmail() == email);
+      allow create, update: if isSuper();
     }
 
     match /files/{fileId} {
       allow read: if isSuper() || (signedIn() && request.auth.uid in resource.data.access);
-      allow write: if isSuper();
+      allow create, delete: if isSuper();
+      // An invited user may add only themselves, and only to the presentations on their invite.
+      allow update: if isSuper()
+        || (hasInvite() && invite().role == 'user' && fileId in invite().fileIds
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['access'])
+            && request.resource.data.access.toSet() == resource.data.access.toSet().union([request.auth.uid].toSet()));
 
       match /chunks/{chunkId} {
         allow read: if isSuper() || (signedIn() && request.auth.uid in get(/databases/$(database)/documents/files/$(fileId)).data.access);
