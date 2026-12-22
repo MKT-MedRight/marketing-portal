@@ -310,6 +310,12 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
             </div>
           </label>
           </sc-if>
+          <sc-if value="{{ showOldPw }}">
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Their current password
+              <input value="{{ uform.oldPw }}" onChange="{{ onUOldPw }}" placeholder="The password they sign in with now" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none;font-family:ui-monospace,Menlo,monospace" style-focus="border-color:#061f5c"></input>
+              <span style="font-size:12px;font-weight:400;color:#5a6688">Needed once for users added before the portal saved passwords.</span>
+            </label>
+          </sc-if>
           <div style="display:flex;flex-direction:column;gap:7px">
             <span style="font-size:13px;font-weight:700">Role</span>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -475,7 +481,7 @@ class Component extends DCLogic {
   async submit() {
     const s = this.state, err = m => this.setState({ error: m });
     if (s.saving) return;
-    const run = async (fn, msg) => { this.setState({ saving: true, error: '' }); try { const r = await fn(); this.setState({ modal: null }); const t = typeof msg === 'function' ? msg(r) : msg; if (t) this.flash(t); } catch (e) { err(e.message); } this.setState({ saving: false }); };
+    const run = async (fn, msg) => { this.setState({ saving: true, error: '' }); try { const r = await fn(); this.setState({ modal: null }); const t = typeof msg === 'function' ? msg(r) : msg; if (t) this.flash(t); } catch (e) { err(e.message); if (e.code === 'no-saved-pw') this.setState({ needOld: true }); } this.setState({ saving: false }); };
     if (s.modal === 'confirm') {
       const t = s.target;
       if (t.kind === 'user') return run(() => this.be.deleteUser(t.id), t.name + ' was deleted.');
@@ -506,7 +512,7 @@ class Component extends DCLogic {
       if (editing && u.pw && u.pw.length < 6) return err('Password must be at least 6 characters.');
       const supers = s.users.filter(x => x.role === 'super');
       if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
-      const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, fileIds: [...s.sel] };
+      const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, oldPw: (s.uform.oldPw || '').trim(), fileIds: [...s.sel] };
       return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), r => r && r.existing
         ? rec.email + ' already had a sign-in account, so the password you typed was not set. They can sign in with their existing password. To give them a new one, delete their email in Firebase Console › Authentication › Users, then create them again.'
         : 'User created. Share the email and password with them.');
@@ -544,7 +550,7 @@ class Component extends DCLogic {
         avBg: u.role === 'super' ? '#061f5c' : '#e9ecf4', avFg: u.role === 'super' ? '#fff' : '#061f5c',
         pillBg: u.role === 'super' ? '#fbe9eb' : '#eef0f6', pillFg: u.role === 'super' ? '#ad172b' : '#061f5c', roleLabel: u.role === 'super' ? 'Super Admin' : 'User',
         canRemove: !!me && u.id !== me.id,
-        edit: () => this.setState({ modal: 'user', target: u.id, uform: { name: u.name, email: u.email, dept: u.dept === '—' ? '' : u.dept, role: u.role, pw: '' }, sel: files.map(f => f.id), error: '' }),
+        edit: () => this.setState({ needOld: false, modal: 'user', target: u.id, uform: { name: u.name, email: u.email, dept: u.dept === '—' ? '' : u.dept, role: u.role, pw: '' }, sel: files.map(f => f.id), error: '' }),
         remove: () => this.setState({ modal: 'confirm', target: { kind: 'user', id: u.id, name: u.name }, error: '' })
       };
     });
@@ -611,7 +617,8 @@ class Component extends DCLogic {
       onUName: e => upU('name', e.target.value), onUEmail: e => upU('email', e.target.value), onUDept: e => upU('dept', e.target.value), onUPw: e => upU('pw', e.target.value),
       genPw: () => upU('pw', genPassword()),
       emailLocked, emailBg: emailLocked ? '#f5f4f0' : '#fff',
-      pwEditable: m === 'user' && (canPw || !editingUser),
+      pwEditable: m === 'user' && (canPw || !editingUser), showOldPw: editingUser && !!s.needOld && !isLocal,
+      onUOldPw: e => upU('oldPw', e.target.value),
       pwFieldLabel: editingUser ? 'New password' : 'Password', pwFieldPh: editingUser ? 'Leave blank to keep current password' : 'At least 6 characters',
       roleOpts: [['user', 'User', 'Sees assigned presentations'], ['super', 'Super Admin', 'Full control · Marketing']].map(([k, l, sub]) => ({ label: l, sub, border: role === k ? '#061f5c' : '#e1e3ea', bg: role === k ? '#f6f7fb' : '#fff', pick: () => upU('role', k) })),
       fileRows, noFileRows: fileRows.length === 0, allFilesLabel: allF ? 'Clear all' : 'Select all',

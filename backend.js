@@ -40,13 +40,20 @@ async function firebaseBackend(cfg) {
   // portal keeps each user's current password (readable by Super Admins only) and changes it by
   // signing in as that user on the second Auth instance.
   const secretRef = uid => F.doc(db, 'secrets', uid);
-  const NO_PW = 'This user’s current password isn’t saved in the portal, so it can’t be changed here. Delete the user here, delete their email in Firebase Console › Authentication › Users, then create them again with a new password.';
-  async function setOtherPassword(uid, email, next) {
+  const noPw = () => Object.assign(new Error('This user’s current password isn’t saved in the portal yet. Type the password they use now in “Their current password” below, then save again. You only need to do this once. If nobody knows it, delete the user here, delete their email in Firebase Console › Authentication › Users, then create them again.'), { code: 'no-saved-pw' });
+  async function setOtherPassword(uid, email, next, oldPw) {
     const snap = await F.getDoc(secretRef(uid));
-    if (!snap.exists() || !snap.data().pw) throw new Error(NO_PW);
+    const saved = snap.exists() && snap.data().pw;
+    const current = saved || oldPw;
+    if (!current) throw noPw();
     const s = second();
-    try { await A.signInWithEmailAndPassword(s, email, snap.data().pw); }
-    catch (e) { console.error(e); throw new Error(e && e.code === 'auth/too-many-requests' ? authMsg(e) : NO_PW); }
+    try { await A.signInWithEmailAndPassword(s, email, current); }
+    catch (e) {
+      console.error(e);
+      if (e && e.code === 'auth/too-many-requests') throw new Error(authMsg(e));
+      if (!saved) throw Object.assign(new Error('That isn’t this user’s current password. Check it and try again.'), { code: 'no-saved-pw' });
+      throw noPw();
+    }
     try { await A.updatePassword(s.currentUser, next); }
     finally { try { await A.signOut(s); } catch (e) {} }
     await F.setDoc(secretRef(uid), { pw: next, updatedAt: today() });
@@ -124,7 +131,7 @@ async function firebaseBackend(cfg) {
     'permission-denied': 'The portal’s security rules blocked this. Publish the latest firestore.rules in Firebase Console › Firestore › Rules.',
     'unavailable': 'No connection. Check your internet and try again.'
   }[e && e.code] || (e && e.message) || 'Something went wrong.');
-  const wrap = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.error(e); throw new Error(authMsg(e)); } };
+  const wrap = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.error(e); throw Object.assign(new Error(authMsg(e)), { code: e && e.code }); } };
 
   async function syncAccess(uid, role, fileIds) {
     const b = F.writeBatch(db);
@@ -174,8 +181,8 @@ async function firebaseBackend(cfg) {
       try { await F.deleteDoc(inviteRef(email)); } catch (e) {}
       return { existing: false };
     }),
-    updateUser: wrap(async (id, { name, dept, role, pw, fileIds }) => {
-      if (pw) { const u = users.find(x => x.id === id); await setOtherPassword(id, u ? u.email : '', pw); }
+    updateUser: wrap(async (id, { name, dept, role, pw, oldPw, fileIds }) => {
+      if (pw) { const u = users.find(x => x.id === id); await setOtherPassword(id, u ? u.email : '', pw, oldPw); }
       await F.updateDoc(F.doc(db, 'users', id), { name, dept, role });
       await syncAccess(id, role, fileIds);
     }),
