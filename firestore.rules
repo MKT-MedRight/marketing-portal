@@ -23,6 +23,11 @@ service cloud.firestore {
       allow update, delete: if isSuper();
     }
 
+    // Each user's current password, so Super Admins can change it on the free plan. Super Admins only.
+    match /secrets/{uid} {
+      allow read, write: if isSuper();
+    }
+
     match /invites/{email} {
       allow read, delete: if isSuper() || (signedIn() && myEmail() == email);
       allow create, update: if isSuper();

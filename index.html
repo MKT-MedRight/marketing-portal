@@ -127,7 +127,7 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
             <span style="font-size:12px;color:{{ me.roleColor }};font-weight:600">{{ me.roleLabel }}</span>
           </div>
         </div>
-        <button onClick="{{ openPw }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Change password</button>
+        <sc-if value="{{ canChangeOwnPw }}"><button onClick="{{ openPw }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Change password</button></sc-if>
         <button onClick="{{ signOut }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Sign out</button>
       </div>
     </aside>
@@ -507,7 +507,9 @@ class Component extends DCLogic {
       const supers = s.users.filter(x => x.role === 'super');
       if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
       const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, fileIds: [...s.sel] };
-      return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), 'User created. Share the email and password with them.');
+      return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), r => r && r.existing
+        ? rec.email + ' already had a sign-in account, so the password you typed was not set. They can sign in with their existing password. To give them a new one, delete their email in Firebase Console › Authentication › Users, then create them again.'
+        : 'User created. Share the email and password with them.');
     }
   }
   renderVals() {
@@ -592,7 +594,7 @@ class Component extends DCLogic {
       openAddUser: () => this.setState({ modal: 'user', target: null, uform: { role: 'user', pw: genPassword() }, sel: [], error: '' }),
       resetAll: async () => { if (this.be && this.be.reset) { await this.be.reset(); this.flash('Portal reset to default data.'); } },
       openPw: () => this.setState({ modal: 'password', target: null, pform: {}, error: '' }),
-      isPwForm: m === 'password', pform: s.pform, myEmail: me ? me.email : '',
+      canChangeOwnPw: isSuper, isPwForm: m === 'password', pform: s.pform, myEmail: me ? me.email : '',
       onPCur: e => this.setState({ pform: { ...this.state.pform, cur: e.target.value }, error: '' }),
       onPNext: e => this.setState({ pform: { ...this.state.pform, next: e.target.value }, error: '' }),
       onPConfirm: e => this.setState({ pform: { ...this.state.pform, confirm: e.target.value }, error: '' }),
