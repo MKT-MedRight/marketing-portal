@@ -157,7 +157,7 @@ async function firebaseBackend(cfg) {
       if (me && me.role === 'super') { try { await F.setDoc(secretRef(u.uid), { pw: next, updatedAt: today() }); } catch (e) { console.error(e); } }
     },
     canSetPasswords: true,
-    createUser: wrap(async ({ name, email, dept, role, pw, fileIds }) => {
+    createUser: wrap(async ({ name, email, dept, role, pw, oldPw, fileIds }) => {
       email = email.trim().toLowerCase();
       if (users.some(u => (u.email || '').toLowerCase() === email)) throw new Error('A user with this email already exists.');
       // Save the invite first: if a later step fails, the user still finishes setting up at first sign-in.
@@ -167,11 +167,21 @@ async function firebaseBackend(cfg) {
       catch (e) {
         if (e && e.code === 'auth/email-already-in-use') {
           // The sign-in account exists already (made in Firebase Console, or a deleted user added back).
-          // Its password can't be set from the browser; the invite gives them access at their next sign-in.
-          return { existing: true };
+          // With its current password, sign in as it and set the new one. The invite stays meanwhile,
+          // so the user can still sign in with their existing password.
+          const s = second();
+          if (!oldPw) throw Object.assign(new Error(email + ' already has a sign-in account. Type the password it uses now in “Their current password” below, then select Create user again. If nobody knows it, delete this email in Firebase Console › Authentication › Users, then create the user again.'), { code: 'no-saved-pw' });
+          try { cred = await A.signInWithEmailAndPassword(s, email, oldPw); }
+          catch (e2) {
+            console.error(e2);
+            if (e2 && e2.code === 'auth/too-many-requests') throw e2;
+            throw Object.assign(new Error('That isn’t this account’s current password. Check it and try again.'), { code: 'no-saved-pw' });
+          }
+          await A.updatePassword(cred.user, pw);
+        } else {
+          try { await F.deleteDoc(inviteRef(email)); } catch (e2) {}
+          throw e;
         }
-        try { await F.deleteDoc(inviteRef(email)); } catch (e2) {}
-        throw e;
       }
       const uid = cred.user.uid;
       try { await A.signOut(second()); } catch (e) {}

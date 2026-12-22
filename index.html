@@ -513,9 +513,7 @@ class Component extends DCLogic {
       const supers = s.users.filter(x => x.role === 'super');
       if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
       const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, oldPw: (s.uform.oldPw || '').trim(), fileIds: [...s.sel] };
-      return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), r => r && r.existing
-        ? rec.email + ' already had a sign-in account, so the password you typed was not set. They can sign in with their existing password. To give them a new one, delete their email in Firebase Console › Authentication › Users, then create them again.'
-        : 'User created. Share the email and password with them.');
+      return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), 'User created. Share the email and password with them.');
     }
   }
   renderVals() {
@@ -597,7 +595,7 @@ class Component extends DCLogic {
       emptySub: q && all.length ? 'Try a different search.' : isSuper ? 'Upload your first presentation to get started.' : 'When Marketing gives you access to a presentation, it will appear here.',
       userRows, noUsers: userRows.length === 0,
       openUpload: () => this.setState({ modal: 'upload', target: null, form: { lang: 'English', company: 'group' }, sel: [], error: '' }),
-      openAddUser: () => this.setState({ modal: 'user', target: null, uform: { role: 'user', pw: genPassword() }, sel: [], error: '' }),
+      openAddUser: () => this.setState({ needOld: false, modal: 'user', target: null, uform: { role: 'user', pw: genPassword() }, sel: [], error: '' }),
       resetAll: async () => { if (this.be && this.be.reset) { await this.be.reset(); this.flash('Portal reset to default data.'); } },
       openPw: () => this.setState({ modal: 'password', target: null, pform: {}, error: '' }),
       canChangeOwnPw: isSuper, isPwForm: m === 'password', pform: s.pform, myEmail: me ? me.email : '',
@@ -617,7 +615,7 @@ class Component extends DCLogic {
       onUName: e => upU('name', e.target.value), onUEmail: e => upU('email', e.target.value), onUDept: e => upU('dept', e.target.value), onUPw: e => upU('pw', e.target.value),
       genPw: () => upU('pw', genPassword()),
       emailLocked, emailBg: emailLocked ? '#f5f4f0' : '#fff',
-      pwEditable: m === 'user' && (canPw || !editingUser), showOldPw: editingUser && !!s.needOld && !isLocal,
+      pwEditable: m === 'user' && (canPw || !editingUser), showOldPw: m === 'user' && !!s.needOld && !isLocal,
       onUOldPw: e => upU('oldPw', e.target.value),
       pwFieldLabel: editingUser ? 'New password' : 'Password', pwFieldPh: editingUser ? 'Leave blank to keep current password' : 'At least 6 characters',
       roleOpts: [['user', 'User', 'Sees assigned presentations'], ['super', 'Super Admin', 'Full control · Marketing']].map(([k, l, sub]) => ({ label: l, sub, border: role === k ? '#061f5c' : '#e1e3ea', bg: role === k ? '#f6f7fb' : '#fff', pick: () => upU('role', k) })),
