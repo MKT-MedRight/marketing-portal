@@ -100,7 +100,7 @@ async function firebaseBackend(cfg) {
   }
 
   const authMsg = e => ({
-    'auth/invalid-credential': 'Email or password is incorrect.', 'auth/wrong-password': 'Email or password is incorrect.', 'auth/user-not-found': 'Email or password is incorrect.', 'auth/invalid-email': 'Enter a valid email address.',
+    'auth/invalid-credential': 'Email or password is incorrect.', 'auth/requires-recent-login': 'For security, sign out and sign in again, then change your password.', 'auth/wrong-password': 'Email or password is incorrect.', 'auth/user-not-found': 'Email or password is incorrect.', 'auth/invalid-email': 'Enter a valid email address.',
     'auth/too-many-requests': 'Too many attempts. Try again in a few minutes.', 'auth/network-request-failed': 'No connection. Check your internet and try again.',
     'auth/email-already-in-use': 'This email already has an account.', 'auth/weak-password': 'Password must be at least 6 characters.',
     'auth/password-does-not-meet-requirements': 'This password does not meet the password rules set in Firebase. Use a longer password with letters, numbers and a symbol.',
@@ -127,6 +127,13 @@ async function firebaseBackend(cfg) {
     login: wrap(async (email, pw) => { authError = ''; await A.signInWithEmailAndPassword(auth, email, pw); }),
     logout: () => A.signOut(auth),
     resetPassword: wrap(email => A.sendPasswordResetEmail(auth, email)),
+    changeMyPassword: async (current, next) => {
+      const u = auth.currentUser;
+      if (!u) throw new Error('Sign in again, then change your password.');
+      try { await A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, current)); }
+      catch (e) { console.error(e); throw new Error(['auth/invalid-credential', 'auth/wrong-password'].includes(e && e.code) ? 'Your current password is incorrect.' : authMsg(e)); }
+      try { await A.updatePassword(u, next); } catch (e) { console.error(e); throw new Error(authMsg(e)); }
+    },
     canSetPasswords: false,
     createUser: wrap(async ({ name, email, dept, role, pw, fileIds }) => {
       email = email.trim().toLowerCase();
@@ -229,6 +236,13 @@ function localBackend() {
     },
     async logout() { uid = null; try { localStorage.removeItem(SKEY); } catch (e) {} emit(); },
     async resetPassword() { throw new Error('Contact the Marketing Department to reset your password.'); },
+    async changeMyPassword(current, next) {
+      const u = data.users.find(x => x.id === uid);
+      if (!u) throw new Error('Sign in again, then change your password.');
+      if (u.pw !== await sha(current)) throw new Error('Your current password is incorrect.');
+      const hash = await sha(next);
+      data.users = data.users.map(x => x.id === uid ? { ...x, pw: hash } : x); persist();
+    },
     canSetPasswords: true,
     async createUser({ name, email, dept, role, pw, fileIds }) {
       if (taken(email)) throw new Error('A user with this email already exists.');

@@ -128,6 +128,7 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
             <span style="font-size:12px;color:{{ me.roleColor }};font-weight:600">{{ me.roleLabel }}</span>
           </div>
         </div>
+        <button onClick="{{ openPw }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Change password</button>
         <button onClick="{{ signOut }}" style="height:38px;border:1px solid rgba(255,255,255,0.22);border-radius:6px;background:transparent;color:#fff;font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;cursor:pointer" style-hover="border-color:#fff;background:rgba(255,255,255,0.06)">Sign out</button>
       </div>
     </aside>
@@ -382,6 +383,20 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
           </div>
         </sc-if>
 
+        <sc-if value="{{ isPwForm }}">
+          <input type="email" autoComplete="username" value="{{ myEmail }}" readOnly="{{ true }}" aria-hidden="true" tabIndex="-1" style="display:none"></input>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Current password
+            <input type="password" autoComplete="current-password" value="{{ pform.cur }}" onChange="{{ onPCur }}" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">New password
+            <input type="password" autoComplete="new-password" value="{{ pform.next }}" onChange="{{ onPNext }}" placeholder="At least 6 characters" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700">Confirm new password
+            <input type="password" autoComplete="new-password" value="{{ pform.confirm }}" onChange="{{ onPConfirm }}" style="height:46px;padding:0 14px;border:1px solid #d9dce5;border-radius:10px;font-size:15px;font-weight:400;color:#061f5c;outline:none" style-focus="border-color:#061f5c"></input>
+          </label>
+          <span style="font-size:13px;color:#5a6688">You stay signed in on this device. Use the new password next time you sign in.</span>
+        </sc-if>
+
         <sc-if value="{{ hasError }}"><div style="font-size:14px;color:#ad172b;background:#fbeef0;border-radius:8px;padding:10px 14px">{{ error }}</div></sc-if>
       </div>
 
@@ -432,7 +447,7 @@ const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day
 const genPassword = () => { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (const n of crypto.getRandomValues(new Uint32Array(10))) s += c[n % c.length]; return s.slice(0, 4) + '-' + s.slice(4) + '!'; };
 
 class Component extends DCLogic {
-  state = { booting: true, mode: 'local', me: null, users: [], files: [], page: 'library', search: '', le: '', lp: '', showPw: false, loginErr: '', loginInfo: '', busy: false, saving: false, modal: null, target: null, form: {}, uform: {}, sel: [], error: '', viewer: null, toast: '' };
+  state = { booting: true, mode: 'local', me: null, users: [], files: [], page: 'library', search: '', le: '', lp: '', showPw: false, loginErr: '', loginInfo: '', busy: false, saving: false, modal: null, target: null, form: {}, uform: {}, pform: {}, sel: [], error: '', viewer: null, toast: '' };
   frameRef = React.createRef();
   async componentDidMount() {
     try {
@@ -482,6 +497,14 @@ class Component extends DCLogic {
       if (t.kind === 'user') return run(() => this.be.deleteUser(t.id), t.name + ' was deleted.');
       const f = s.files.find(x => x.id === t.id);
       return run(() => this.be.deleteFile(f), 'Presentation deleted.');
+    }
+    if (s.modal === 'password') {
+      const pf = s.pform, cur = pf.cur || '', next = (pf.next || '').trim();
+      if (!cur) return err('Enter your current password.');
+      if (next.length < 6) return err('New password must be at least 6 characters.');
+      if (next !== (pf.confirm || '').trim()) return err('The new passwords don’t match.');
+      if (next === cur) return err('Choose a password different from your current one.');
+      return run(() => this.be.changeMyPassword(cur, next), 'Password changed. Use it next time you sign in.');
     }
     if (s.modal === 'access') return run(() => this.be.setFileAccess(s.target, [...s.sel]), 'Access updated.');
     if (s.modal === 'upload') {
@@ -546,6 +569,7 @@ class Component extends DCLogic {
       upload: ['Library', 'Upload a presentation', 'Upload', '620px'],
       access: ['Access', (all.find(f => f.id === s.target) || {}).title, 'Save access', '580px'],
       user: ['Users', editingUser ? 'Edit user' : 'Create a user', editingUser ? 'Save changes' : 'Create user', '620px'],
+      password: ['Account', 'Change your password', 'Change password', '460px'],
       confirm: ['Please confirm', s.target && s.target.kind === 'user' ? 'Delete user?' : 'Delete presentation?', 'Delete', '460px']
     }[m] || ['', '', '', '540px'];
     const sel = s.sel;
@@ -585,6 +609,11 @@ class Component extends DCLogic {
       openUpload: () => this.setState({ modal: 'upload', target: null, form: { lang: 'English', company: 'group' }, sel: [], error: '' }),
       openAddUser: () => this.setState({ modal: 'user', target: null, uform: { role: 'user', pw: genPassword() }, sel: [], error: '' }),
       resetAll: async () => { if (this.be && this.be.reset) { await this.be.reset(); this.flash('Portal reset to default data.'); } },
+      openPw: () => this.setState({ modal: 'password', target: null, pform: {}, error: '' }),
+      isPwForm: m === 'password', pform: s.pform, myEmail: me ? me.email : '',
+      onPCur: e => this.setState({ pform: { ...this.state.pform, cur: e.target.value }, error: '' }),
+      onPNext: e => this.setState({ pform: { ...this.state.pform, next: e.target.value }, error: '' }),
+      onPConfirm: e => this.setState({ pform: { ...this.state.pform, confirm: e.target.value }, error: '' }),
       showModal: !!m, isConfirm: m === 'confirm', isUpload: m === 'upload', isUserForm: m === 'user',
       confirmText: s.target && s.target.kind === 'user' ? s.target.name + ' will no longer be able to sign in, and their access to all presentations will be removed.' : s.target && s.target.name ? '“' + s.target.name + '” will be removed from the portal for everyone.' : '',
       showFilePicker: m === 'user' && role === 'user', superNote: m === 'user' && role === 'super',
