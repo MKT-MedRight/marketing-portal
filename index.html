@@ -96,8 +96,7 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
         <button type="submit" style="height:56px;border:none;border-radius:4px;background:#061f5c;color:#fff;font-size:13px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:14px;transition:background .3s,transform .2s" style-active="transform:scale(.98)" style-hover="background:#ad172b">{{ loginLabel }}<span style="width:22px;height:1px;background:#fff"></span></button>
         <div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#5a6688;line-height:1.5;border-top:1px solid #e6e4dc;padding-top:22px">
           <span style="width:6px;height:6px;border-radius:50%;background:#ad172b;flex-shrink:0"></span>
-          <span style="flex:1">Forgot your password?</span>
-          <button type="button" onClick="{{ forgotPw }}" style="background:none;border:none;padding:0;color:#ad172b;font-size:13px;font-weight:700;cursor:pointer" style-hover="text-decoration:underline">Reset it</button>
+          <span style="flex:1">Forgot your password? Ask a Super Admin in the Marketing Department to set a new one.</span>
         </div>
       </form>
     </div>
@@ -311,15 +310,6 @@ input::placeholder,textarea::placeholder{color:#9aa3bb}
             </div>
           </label>
           </sc-if>
-          <sc-if value="{{ showResetBtn }}">
-            <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f5f4f0;border-radius:10px">
-              <div style="display:flex;flex-direction:column;gap:3px;flex:1">
-                <span style="font-size:13px;font-weight:700">Password</span>
-                <span style="font-size:13px;color:#5a6688">Send a secure reset link to this user’s email.</span>
-              </div>
-              <button type="button" onClick="{{ sendReset }}" style="height:40px;padding:0 14px;background:#fff;color:#061f5c;border:1px solid #d3d7e2;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="border-color:#061f5c">Send reset email</button>
-            </div>
-          </sc-if>
           <div style="display:flex;flex-direction:column;gap:7px">
             <span style="font-size:13px;font-weight:700">Role</span>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -477,12 +467,6 @@ class Component extends DCLogic {
     catch (err) { this.setState({ loginErr: err.message }); }
     this.setState({ busy: false });
   }
-  async forgot() {
-    const em = this.state.le.trim();
-    if (!em) return this.setState({ loginErr: 'Enter your email above, then select Reset it.', loginInfo: '' });
-    try { await this.be.resetPassword(em); this.setState({ loginInfo: 'If an account exists for ' + em + ', a reset link is on its way.', loginErr: '' }); }
-    catch (err) { this.setState({ loginInfo: err.message, loginErr: '' }); }
-  }
   async present(f) {
     this.setState({ viewer: { title: f.title, url: null } });
     try { const url = await this.be.fileUrl(f); this.setState({ viewer: { title: f.title, url } }); }
@@ -523,9 +507,7 @@ class Component extends DCLogic {
       const supers = s.users.filter(x => x.role === 'super');
       if (editing && u.role !== 'super' && supers.length === 1 && supers[0].id === s.target) return err('The portal needs at least one Super Admin.');
       const rec = { name: u.name.trim(), email, dept: (u.dept || '').trim() || '—', role: u.role || 'user', pw: u.pw, fileIds: [...s.sel] };
-      return editing ? run(() => this.be.updateUser(s.target, rec), 'User updated.') : run(() => this.be.createUser(rec), r => !r || !r.existing ? 'User created. Share the email and password with them.'
-        : r.resetSent ? rec.email + ' already had a sign-in account, so we emailed them a link to set a new password. They get access when they sign in.'
-        : rec.email + ' already had a sign-in account. They get access when they sign in with their old password, or after choosing Reset it on the sign-in page.');
+      return editing ? run(() => this.be.updateUser(s.target, rec), rec.pw ? 'User updated. Share the new password with them.' : 'User updated.') : run(() => this.be.createUser(rec), 'User created. Share the email and password with them.');
     }
   }
   renderVals() {
@@ -591,7 +573,7 @@ class Component extends DCLogic {
       onLoginEmail: e => this.setState({ le: e.target.value, loginErr: '', loginInfo: '' }),
       onLoginPw: e => this.setState({ lp: e.target.value, loginErr: '' }),
       pwType: s.showPw ? 'text' : 'password', pwToggleLabel: s.showPw ? 'Hide' : 'Show', togglePw: () => this.setState({ showPw: !s.showPw }),
-      doLogin: e => this.login(e), loginLabel: s.busy ? 'Signing in…' : 'Sign in', forgotPw: () => this.forgot(),
+      doLogin: e => this.login(e), loginLabel: s.busy ? 'Signing in…' : 'Sign in',
       hasLoginError: !!s.loginErr, loginError: s.loginErr, hasLoginInfo: !!s.loginInfo, loginInfo: s.loginInfo,
       me: me ? { name: me.name, initials: initials(me.name), roleLabel: isSuper ? 'Super Admin · Marketing' : me.dept, roleColor: '#aab6d3' } : {},
       signOut: () => { this.setState({ search: '', modal: null }); this.be && this.be.logout(); },
@@ -627,8 +609,7 @@ class Component extends DCLogic {
       onUName: e => upU('name', e.target.value), onUEmail: e => upU('email', e.target.value), onUDept: e => upU('dept', e.target.value), onUPw: e => upU('pw', e.target.value),
       genPw: () => upU('pw', genPassword()),
       emailLocked, emailBg: emailLocked ? '#f5f4f0' : '#fff',
-      pwEditable: m === 'user' && (canPw || !editingUser), showResetBtn: editingUser && !canPw,
-      sendReset: async () => { try { await this.be.resetPassword(s.uform.email); this.flash('Reset email sent to ' + s.uform.email + '.'); } catch (e) { this.setState({ error: e.message }); } },
+      pwEditable: m === 'user' && (canPw || !editingUser),
       pwFieldLabel: editingUser ? 'New password' : 'Password', pwFieldPh: editingUser ? 'Leave blank to keep current password' : 'At least 6 characters',
       roleOpts: [['user', 'User', 'Sees assigned presentations'], ['super', 'Super Admin', 'Full control · Marketing']].map(([k, l, sub]) => ({ label: l, sub, border: role === k ? '#061f5c' : '#e1e3ea', bg: role === k ? '#f6f7fb' : '#fff', pick: () => upU('role', k) })),
       fileRows, noFileRows: fileRows.length === 0, allFilesLabel: allF ? 'Clear all' : 'Select all',

@@ -19,11 +19,23 @@ const byDate = (a, b) => (b.addedAt || '').localeCompare(a.addedAt || '');
 
 /* ---------------- Firebase ---------------- */
 async function firebaseBackend(cfg) {
-  const [{ initializeApp }, A, F] = await Promise.all([
-    import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js')
+  const [{ initializeApp }, A, F, Fn] = await Promise.all([
+    import(FB + 'firebase-app.js'), import(FB + 'firebase-auth.js'), import(FB + 'firebase-firestore.js'), import(FB + 'firebase-functions.js')
   ]);
   const app = initializeApp(cfg);
   const auth = A.getAuth(app), db = F.getFirestore(app);
+  // Super Admins set passwords through the setUserPassword server function (functions/index.js).
+  const fns = Fn.getFunctions(app, 'us-central1');
+  const callSetPw = Fn.httpsCallable(fns, 'setUserPassword');
+  const setPassword = async args => {
+    try { return (await callSetPw(args)).data; }
+    catch (e) {
+      console.error(e);
+      const code = (e && e.code || '').replace('functions/', '');
+      if (['permission-denied', 'invalid-argument', 'unauthenticated', 'not-found'].includes(code) && e.message) throw new Error(e.message);
+      throw new Error('The password service is not set up yet, so the password was not changed. See SETUP.md, step 3.');
+    }
+  };
   // Files are gzip-compressed and stored in Firestore as ~900 KB chunks (works on the free Spark plan).
   const CHUNK = 900 * 1024;
   const gzip = async blob => new Uint8Array(await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -126,7 +138,6 @@ async function firebaseBackend(cfg) {
     async start(fn) { cb = fn; await new Promise(res => { let first = true; A.onAuthStateChanged(auth, async u => { await onUser(u); if (first) { first = false; res(); } }); }); emit(); },
     login: wrap(async (email, pw) => { authError = ''; await A.signInWithEmailAndPassword(auth, email, pw); }),
     logout: () => A.signOut(auth),
-    resetPassword: wrap(email => A.sendPasswordResetEmail(auth, email)),
     changeMyPassword: async (current, next) => {
       const u = auth.currentUser;
       if (!u) throw new Error('Sign in again, then change your password.');
@@ -134,7 +145,7 @@ async function firebaseBackend(cfg) {
       catch (e) { console.error(e); throw new Error(['auth/invalid-credential', 'auth/wrong-password'].includes(e && e.code) ? 'Your current password is incorrect.' : authMsg(e)); }
       try { await A.updatePassword(u, next); } catch (e) { console.error(e); throw new Error(authMsg(e)); }
     },
-    canSetPasswords: false,
+    canSetPasswords: true,
     createUser: wrap(async ({ name, email, dept, role, pw, fileIds }) => {
       email = email.trim().toLowerCase();
       if (users.some(u => (u.email || '').toLowerCase() === email)) throw new Error('A user with this email already exists.');
@@ -144,10 +155,13 @@ async function firebaseBackend(cfg) {
       try { cred = await A.createUserWithEmailAndPassword(second(), email, pw); }
       catch (e) {
         if (e && e.code === 'auth/email-already-in-use') {
-          // The sign-in account exists already, so its password can't be set from here: send a reset link.
-          let resetSent = true;
-          try { await A.sendPasswordResetEmail(auth, email); } catch (e2) { console.error(e2); resetSent = false; }
-          return { existing: true, resetSent };
+          // The sign-in account exists already (made in Firebase Console, or a deleted user added back):
+          // set the password chosen here and finish the profile. The invite stays if this fails.
+          const { uid } = await setPassword({ email, password: pw });
+          await F.setDoc(F.doc(db, 'users', uid), { name, email, dept, role });
+          await syncAccess(uid, role, fileIds);
+          try { await F.deleteDoc(inviteRef(email)); } catch (e2) {}
+          return { existing: true };
         }
         try { await F.deleteDoc(inviteRef(email)); } catch (e2) {}
         throw e;
@@ -159,7 +173,11 @@ async function firebaseBackend(cfg) {
       try { await F.deleteDoc(inviteRef(email)); } catch (e) {}
       return { existing: false };
     }),
-    updateUser: wrap(async (id, { name, dept, role, fileIds }) => { await F.updateDoc(F.doc(db, 'users', id), { name, dept, role }); await syncAccess(id, role, fileIds); }),
+    updateUser: wrap(async (id, { name, dept, role, pw, fileIds }) => {
+      if (pw) await setPassword({ uid: id, password: pw });
+      await F.updateDoc(F.doc(db, 'users', id), { name, dept, role });
+      await syncAccess(id, role, fileIds);
+    }),
     deleteUser: wrap(async id => {
       const u = users.find(x => x.id === id);
       await syncAccess(id, 'user', []);
@@ -235,7 +253,6 @@ function localBackend() {
       uid = u.id; try { localStorage.setItem(SKEY, uid); } catch (e) {} emit();
     },
     async logout() { uid = null; try { localStorage.removeItem(SKEY); } catch (e) {} emit(); },
-    async resetPassword() { throw new Error('Contact the Marketing Department to reset your password.'); },
     async changeMyPassword(current, next) {
       const u = data.users.find(x => x.id === uid);
       if (!u) throw new Error('Sign in again, then change your password.');
